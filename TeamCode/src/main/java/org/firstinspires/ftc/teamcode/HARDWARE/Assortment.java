@@ -22,9 +22,9 @@ public class Assortment {
         Sensor1 = hardwareMap.get(ColorSensor.class, "S1");
         Sensor2 = hardwareMap.get(ColorSensor.class, "S2");
 
-        Assortment1.setPosition(0);
-        Assortment2.setPosition(0);
-        Up.setPosition(0);
+        Assortment1.setPosition(0.02);
+        Assortment2.setPosition(0.02);
+        Up.setPosition(0.02);
 
     }
 }

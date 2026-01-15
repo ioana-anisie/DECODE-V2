@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OPMODES;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -10,6 +11,8 @@ import org.firstinspires.ftc.teamcode.HARDWARE.Outtake;
 
 @TeleOp
 public class TeleOpAutomatizat extends LinearOpMode {
+
+    FtcDashboard dash = FtcDashboard.getInstance();
 
     Drivetrain drive = new Drivetrain();
     Intake in = new Intake();
@@ -23,6 +26,11 @@ public class TeleOpAutomatizat extends LinearOpMode {
         Collect_STOP
     }
 
+    enum ScoreState { Score_START,
+        Score_NEXT,
+        Score_STOP
+    }
+
     public void runOpMode(){
 
         drive.initDrivetrain(hardwareMap);
@@ -30,6 +38,7 @@ public class TeleOpAutomatizat extends LinearOpMode {
         out.initOuttake(hardwareMap);
         assortment.initAssortment(hardwareMap);
         CollectState collectState = CollectState.Collect_START;
+        ScoreState scoreState = ScoreState.Score_START;
 
         waitForStart();
         while (opModeIsActive() && !isStopRequested()){
@@ -64,8 +73,45 @@ public class TeleOpAutomatizat extends LinearOpMode {
 
             }
 
+            switch (scoreState){ case Score_START: if(gamepad2.y){ assortment.Assortment1.setPosition(0);
+                                                                   assortment.Assortment2.setPosition(0);
+                                                                   sleep(1000);
+                                                                   assortment.Up.setPosition(1);
+                                                                   sleep(1000);
+                                                                   out.MOuttake1.setPower(1);
+                                                                   out.MOuttake2.setPower(1);
+                                                                   scoreState = ScoreState.Score_NEXT;
+            }
+            break;
+                case Score_NEXT: assortment.Up.setPosition(0);
+                                 sleep(1000);
+                                 assortment.Assortment1.setPosition(0.3);
+                                 assortment.Assortment2.setPosition(0.3);
+                                 sleep(1000);
+                                 assortment.Up.setPosition(1);
+                                 sleep (2000);
+                                 out.MOuttake1.setPower(0);
+                                 out.MOuttake2.setPower(0);
+                                 scoreState = ScoreState.Score_STOP;
+            break;
+                case Score_STOP: assortment.Up.setPosition(0);
+                    sleep(1000);
+                    assortment.Assortment1.setPosition(0.3);
+                    assortment.Assortment2.setPosition(0.3);
+                    sleep(1000);
+                    assortment.Up.setPosition(1);
+                    scoreState = ScoreState.Score_START;
+            break;
+            }
 
+            if(gamepad2.dpad_down) {
+                in.Collect.setPower(0);
+            }
 
+            if(gamepad2.dpad_up) {
+                out.MOuttake1.setPower(0);
+                out.MOuttake2.setPower(0);
+            }
 
 
         }

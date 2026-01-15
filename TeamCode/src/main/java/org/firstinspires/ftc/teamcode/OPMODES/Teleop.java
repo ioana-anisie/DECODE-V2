@@ -2,19 +2,35 @@ package org.firstinspires.ftc.teamcode.OPMODES;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.HARDWARE.Drivetrain;
 import org.firstinspires.ftc.teamcode.HARDWARE.Intake;
 import org.firstinspires.ftc.teamcode.HARDWARE.Outtake;
 import org.firstinspires.ftc.teamcode.HARDWARE.Assortment;
 
-@TeleOp (name = "TELEOP😘") // primitiv
+@TeleOp (name = "TELEOP") // primitiv
 public class Teleop extends LinearOpMode{
 
     Drivetrain drivetrain = new Drivetrain();
     Intake intake = new Intake();
     Outtake outtake = new Outtake();
     Assortment assortment = new Assortment();
+
+    double CintegralSum = 0;
+    double CkP = 0.15;
+    double CkI = 0.05;
+    double CkD = 0;
+    private double ClastError = 0;
+    ElapsedTime Ctimer = new ElapsedTime();
+
+    double OintegralSum = 0;
+    double OkP = 0.15;
+    double OkI = 0.05;
+    double OkD = 0;
+    private double OlastError = 0;
+    ElapsedTime Otimer = new ElapsedTime();
 
     int a = 0;
 
@@ -26,6 +42,7 @@ public class Teleop extends LinearOpMode{
         intake.initIntake(hardwareMap);
         outtake.initOuttake(hardwareMap);
         assortment.initAssortment(hardwareMap);
+
 
         waitForStart();
         while (opModeIsActive() && !isStopRequested()) {
@@ -39,20 +56,20 @@ public class Teleop extends LinearOpMode{
             drivetrain.RightFront.setPower(-forward - strafe - rotate);
             drivetrain.LeftFront.setPower(-forward + strafe + rotate);
 
-            if(gamepad2.right_trigger > 0){
-                intake.Collect.setPower(0.05);
+            if(gamepad1.right_trigger > 0 || gamepad2.right_trigger > 0){
+                intake.Collect.setPower(CPIPIDController(20000, intake.Collect.getVelocity()));
             }
 
-            if(gamepad2.left_trigger > 0){
-                intake.Collect.setPower(-0.05);
+            if(gamepad1.left_trigger > 0 || gamepad2.left_trigger > 0){
+                intake.Collect.setPower(-CPIPIDController(20000, intake.Collect.getVelocity()));
             }
 
-            if(gamepad2.y){
-                outtake.MOuttake1.setPower(1);
-                outtake.MOuttake2.setPower(1);
+            if(gamepad1.right_bumper || gamepad2.y){
+                outtake.MOuttake1.setPower(OPIPIDController(20000, intake.Collect.getVelocity()));
+                outtake.MOuttake2.setPower(OPIPIDController(20000, intake.Collect.getVelocity()));
             }
 
-            if(gamepad2.right_bumper){
+            if(gamepad1.triangle || gamepad2.right_bumper){
                 a++;
             }
 
@@ -66,41 +83,52 @@ public class Teleop extends LinearOpMode{
             }
 
             if(a==1){
-                assortment.Assortment1.setPosition(0.3);
-                assortment.Assortment2.setPosition(0.3);
+                assortment.Assortment1.setPosition(0.1);
+                assortment.Assortment2.setPosition(0.1);
             }
 
             if(a==2){
-                assortment.Assortment1.setPosition(0.6);
-                assortment.Assortment2.setPosition(0.6);
+                assortment.Assortment1.setPosition(0.4);
+                assortment.Assortment2.setPosition(0.4);
             }
 
-            if(gamepad2.left_stick_button) {
-                assortment.Assortment1.setPosition(0);
-                assortment.Assortment2.setPosition(0);
-            }
-            if(gamepad2.right_stick_button) {
-                assortment.Assortment1.setPosition(0.3);
-                assortment.Assortment2.setPosition(0.3);
-            }
-
-            if(gamepad2.touchpad){
+            if(gamepad1.touchpad || gamepad2.touchpad){
                 intake.Collect.setPower(0);
             }
 
-            if(gamepad2.touchpad_finger_2){
+            if(gamepad1.touchpad_finger_2 || gamepad2.touchpad_finger_2){
                 outtake.MOuttake1.setPower(0);
                 outtake.MOuttake2.setPower(0);
             }
 
-            if(gamepad2.dpad_up){
+            if(gamepad1.circle || gamepad2.circle){
                 assortment.Up.setPosition(1);
             }
 
-            if(gamepad2.dpad_down){
+            if(gamepad1.dpad_left || gamepad2.dpad_left){
                 assortment.Up.setPosition(0);
             }
 
         }
+    }
+
+    public double CPIPIDController (double Creference, double Cstate){
+        double Cerror = Creference - Cstate;
+        CintegralSum+=Cerror * Ctimer.seconds();
+        double Cderivative = (Cerror - ClastError) / Ctimer.seconds();
+        ClastError = Cerror;
+        Ctimer.reset();
+        double Coutput = (Cerror * CkP) + (Cderivative * CkD) + (CintegralSum * CkI);
+        return Coutput;
+    }
+
+    public double OPIPIDController (double Oreference, double Ostate){
+        double Oerror = Oreference - Ostate;
+        OintegralSum+=Oerror * Otimer.seconds();
+        double Oderivative = (Oerror - OlastError) / Otimer.seconds();
+        OlastError = Oerror;
+        Otimer.reset();
+        double Ooutput = (Oerror * OkP) + (Oderivative * OkD) + (OintegralSum * OkI);
+        return Ooutput;
     }
 }

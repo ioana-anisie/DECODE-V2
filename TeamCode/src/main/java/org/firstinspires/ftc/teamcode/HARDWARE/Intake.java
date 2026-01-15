@@ -11,12 +11,9 @@ public class Intake {
 
     public void initIntake(HardwareMap hardwareMap) {
 
-        Collect = hardwareMap.get(DcMotorEx.class, "Intake");
-
-        Collect.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        Collect.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        Collect.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Collect = hardwareMap.get(DcMotorEx.class, "MIntake");
+        Collect.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        Collect.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
     }
 }
